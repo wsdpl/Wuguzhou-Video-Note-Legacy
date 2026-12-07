@@ -18,7 +18,7 @@
 | AI 章节 / 摘要 / 精读笔记 | 基于逐字稿生成，可插入笔记 |
 | 识屏问答 | 当前画面直接提问或框选 ROI，识图 + 前后 30 秒台词，问答/连图/收藏 |
 | 收藏集 | 卡片、标签、备注、OCR、回跳、AI 问答 |
-| 移动端 | 库内视频/B站/网页播放、时间戳、A-B、笔记、AI 问答；cookies/yt-dlp/ASR 桌面端 |
+| 移动端 | 库内视频/B站/网页播放、时间戳、A-B、笔记、AI 问答、视频夹、内部浮窗；cookies/yt-dlp/ASR 桌面端 |
 | 自动更新 | GitHub Releases 检查、下载 main.js/styles.css/manifest.json，桌面与移动端写入插件目录 |
 | OCR | DeepSeek `deepseek-flash`（同一 Key）、百度 PP-OCRv5、自定义 OpenAI 兼容 |
 | 数据存放 | 插件 `data/`，笔记与截图写入 vault |
@@ -31,7 +31,7 @@
 | B站合集 / 收藏夹 | 分P、合集自动展开+选集、收藏夹批量导入（合集同样展开）；b23 短链、番剧 ep/ss 尚未接入 |
 | 百度 / OneDrive / 阿里 / 夸克 | 可粘贴其**直链**播放；网盘账号 OAuth、目录浏览未接入 |
 | 抖音 | 通过 yt-dlp 解析，无水印；内置分享口令解析依赖 yt-dlp 版本 |
-| 移动端 | 仅桌面端（与 `isDesktopOnly` 一致） |
+| 移动端 | 不能覆盖其它 App 的系统级浮窗；浮窗仅在 Obsidian 内；本地绝对路径、yt-dlp、ASR、百度网盘 OAuth 仍限桌面 |
 | 阿里云盘 / 夸克移动端 | 不支持 |
 | 结构化学习卡片 | 用 Markdown 模板 + 收藏卡片实现，不是原插件的可视化卡片视图 |
 

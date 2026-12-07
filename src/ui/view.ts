@@ -1,4 +1,4 @@
-import { App, ItemView, Modal, Notice, TFile, WorkspaceLeaf, setIcon } from "obsidian";
+import { App, ItemView, Modal, Notice, Platform, TFile, WorkspaceLeaf, setIcon } from "obsidian";
 import type VideoNotePlugin from "../main";
 import type { Chapter, Clip, QaRecord, TranscriptDoc, VideoItem } from "../types";
 import type { VideoNoteSettings } from "../settings";
@@ -23,6 +23,8 @@ export class VideoNoteView extends ItemView {
   private plugin: VideoNotePlugin;
   private player: VideoPlayer | null = null;
   private playerHost!: HTMLElement;
+  private floatingEl: HTMLElement | null = null;
+  private floatPlaceholder: HTMLElement | null = null;
   private mainEl!: HTMLElement;
   private statusEl!: HTMLElement;
   private topTitle!: HTMLElement;
@@ -124,6 +126,7 @@ export class VideoNoteView extends ItemView {
   }
 
   async onClose(): Promise<void> {
+    this.closeFloating();
     this.player?.destroy();
     this.player = null;
   }
@@ -198,6 +201,9 @@ export class VideoNoteView extends ItemView {
       this.renderSide();
       this.revealSide();
     });
+    if (Platform.isMobile) {
+      add("float", "浮窗", "picture-in-picture", () => this.toggleFloating());
+    }
     bar.createDiv({ cls: "vnp-spacer" });
     add("note", "打开笔记", "file-text", () => {
       if (!this.current) {
@@ -393,8 +399,141 @@ export class VideoNoteView extends ItemView {
     this.renderSide();
   }
 
+  // ---------- floating player ----------
+
+  private toggleFloating(): void {
+    if (this.floatingEl) {
+      this.closeFloating();
+      return;
+    }
+    if (!this.player || !this.current) {
+      new Notice("先选择一个视频");
+      return;
+    }
+    this.openFloating();
+  }
+
+  private openFloating(): void {
+    const player = this.player;
+    const video = this.current;
+    if (!player || !video) return;
+
+    this.floatPlaceholder = this.playerHost.createDiv({ cls: "vnp-player-placeholder" });
+    const overlay = document.body.createDiv({ cls: "vnp-float" });
+    this.floatingEl = overlay;
+
+    const head = overlay.createDiv({ cls: "vnp-float-head" });
+    const grip = head.createDiv({ cls: "vnp-float-grip" });
+    setIcon(grip, "move");
+    const title = head.createSpan({ cls: "vnp-float-title", text: video.title });
+    title.title = video.title;
+    const tools = head.createDiv({ cls: "vnp-float-tools" });
+    const back = tools.createEl("button", { cls: "vnp-float-btn", attr: { "aria-label": "回到工作台", title: "回到工作台" } });
+    setIcon(back, "panel-right-open");
+    back.addEventListener("click", () => void this.plugin.activateView());
+    const shot = tools.createEl("button", { cls: "vnp-float-btn", attr: { "aria-label": "截图入笔记", title: "截图入笔记" } });
+    setIcon(shot, "camera");
+    shot.addEventListener("click", () => void this.captureAndInsert());
+    const close = tools.createEl("button", { cls: "vnp-float-btn", attr: { "aria-label": "关闭浮窗", title: "关闭浮窗" } });
+    setIcon(close, "x");
+    close.addEventListener("click", () => this.closeFloating());
+
+    const body = overlay.createDiv({ cls: "vnp-float-body" });
+    player.el.addClass("vnp-player-floating");
+    body.appendChild(player.el);
+
+    const width = Math.min(440, Math.max(260, window.innerWidth - 24));
+    overlay.style.width = `${width}px`;
+    overlay.style.left = `${Math.max(12, window.innerWidth - width - 16)}px`;
+    overlay.style.top = `${Math.max(12, window.innerHeight - 390)}px`;
+
+    this.bindFloatDrag(head, overlay);
+    const resize = overlay.createDiv({ cls: "vnp-float-resize", attr: { "aria-label": "拖动调整浮窗大小" } });
+    this.bindFloatResize(resize, overlay);
+
+    this.actionButtons.get("float")?.addClass("is-on");
+    new Notice("浮窗已打开：切到笔记也能继续看");
+  }
+
+  private bindFloatDrag(handle: HTMLElement, overlay: HTMLElement): void {
+    let dragging = false;
+    let startX = 0;
+    let startY = 0;
+    let startLeft = 0;
+    let startTop = 0;
+
+    const move = (evt: PointerEvent) => {
+      if (!dragging) return;
+      const left = startLeft + (evt.clientX - startX);
+      const top = startTop + (evt.clientY - startY);
+      const maxLeft = Math.max(8, window.innerWidth - overlay.offsetWidth - 8);
+      const maxTop = Math.max(8, window.innerHeight - 80);
+      overlay.style.left = `${Math.min(maxLeft, Math.max(8, left))}px`;
+      overlay.style.top = `${Math.min(maxTop, Math.max(8, top))}px`;
+    };
+    const up = () => {
+      dragging = false;
+      handle.removeClass("is-dragging");
+      document.removeEventListener("pointermove", move);
+      document.removeEventListener("pointerup", up);
+    };
+    handle.addEventListener("pointerdown", (evt) => {
+      const target = evt.target as HTMLElement | null;
+      if (target?.closest("button")) return;
+      dragging = true;
+      startX = evt.clientX;
+      startY = evt.clientY;
+      startLeft = overlay.offsetLeft;
+      startTop = overlay.offsetTop;
+      handle.addClass("is-dragging");
+      document.addEventListener("pointermove", move);
+      document.addEventListener("pointerup", up, { once: true });
+      evt.preventDefault();
+    });
+  }
+
+  private bindFloatResize(handle: HTMLElement, overlay: HTMLElement): void {
+    let resizing = false;
+    let startX = 0;
+    let startWidth = 0;
+
+    const move = (evt: PointerEvent) => {
+      if (!resizing) return;
+      const next = startWidth + (evt.clientX - startX);
+      overlay.style.width = `${Math.min(Math.max(260, next), window.innerWidth - 16)}px`;
+    };
+    const up = () => {
+      resizing = false;
+      document.removeEventListener("pointermove", move);
+      document.removeEventListener("pointerup", up);
+    };
+    handle.addEventListener("pointerdown", (evt) => {
+      resizing = true;
+      startX = evt.clientX;
+      startWidth = overlay.offsetWidth;
+      document.addEventListener("pointermove", move);
+      document.addEventListener("pointerup", up, { once: true });
+      evt.preventDefault();
+    });
+  }
+
+  private closeFloating(): void {
+    if (!this.floatingEl) return;
+    const player = this.player;
+    this.floatingEl.remove();
+    this.floatingEl = null;
+    this.actionButtons.get("float")?.removeClass("is-on");
+    if (player) {
+      player.el.removeClass("vnp-player-floating");
+      if (this.playerHost) this.playerHost.appendChild(player.el);
+    }
+    this.floatPlaceholder?.remove();
+    this.floatPlaceholder = null;
+  }
+
   async openVideo(video: VideoItem, opts: { startAt?: number; end?: number } = {}): Promise<void> {
     const token = ++this.loadToken;
+    this.closeFloating();
     this.current = video;
     this.transcript = null;
     this.chapters = [];
