@@ -18,7 +18,7 @@
 
 ## 安装
 
-要求：Obsidian 1.5+，桌面端与移动端均可安装。移动端支持库内视频、B站/网页嵌入、视频列表、时间戳、A-B、笔记与 AI 问答；本地绝对路径、yt-dlp 缓存、ffmpeg/ASR、B站收藏夹 cookies 导入需要桌面端。
+要求：Obsidian 1.5+，桌面端与移动端均可安装。移动端支持库内视频、B站/网页嵌入、视频列表、时间戳、A-B、笔记、AI 问答，以及粘贴 Cookie 后的 B站收藏夹导入；本地绝对路径、yt-dlp 缓存、ffmpeg/ASR 需要桌面端。
 
 1. 解压发布包，得到 `video-note-workbench` 文件夹。
 2. 放到 `<你的仓库>/.obsidian/plugins/video-note-workbench/`，确保里面有：
@@ -138,7 +138,7 @@
 
 ## 已知限制
 
-- 本地绝对路径、yt-dlp 缓存、ffmpeg/ASR、B站收藏夹 cookies 导入仅桌面端可用；移动端请把视频放进 vault，用「库内视频」添加。
+- 移动端不支持本地绝对路径、yt-dlp 缓存、ffmpeg/ASR；移动端 B站收藏夹在「设置 → B站与视频源 → B站 Cookie」粘贴浏览器 Cookie 后使用。
 - 移动端截图/识屏受浏览器跨域限制：vault 视频通常可用；B站 iframe 无法截帧，建议用「逐字稿」或桌面端缓存后识屏。
 - 移动端自动更新会通过 vault adapter 写入 `.obsidian/plugins/<id>`，部分平台可能禁止写入，失败时会提示改用 GitHub Releases 手动更新。
 - 视频源支持本地文件、vault 文件、B站 BV/AV/分P/收藏夹、抖音、AList / 任意网页 / 直链；B站 b23 短链、番剧 ep/ss，以及百度/阿里/夸克/OneDrive 的账号登录尚未接入。

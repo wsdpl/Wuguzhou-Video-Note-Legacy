@@ -87,15 +87,19 @@ export class AddVideoModal extends Modal {
       this.quickCard(quick, "📁", "本地文件夹", "整个文件夹生成列表", () => this.pickFolder());
     }
     this.quickCard(quick, "🗂", "库内视频", "Vault 内的视频", () => this.pickVaultVideo());
-    if (!isMobileRuntime()) {
-      this.quickCard(quick, "⭐", "B站收藏夹", "选择我的收藏夹导入", () => {
+    this.quickCard(
+      quick,
+      "⭐",
+      "B站收藏夹",
+      isMobileRuntime() ? "粘贴 Cookie 后导入" : "选择我的收藏夹导入",
+      () => {
         const group = this.groupInput?.value.trim() || "视频收藏";
         new BiliFavModal(this.app, this.settings, group, (videos, play) => {
           this.close();
           this.onAdd({ videos, play });
         }).open();
-      });
-    }
+      },
+    );
     this.quickCard(quick, "☁️", "网页 / 抖音", "AList、抖音、直链", () => {
       this.input.value = "";
       this.input.placeholder = "粘贴抖音分享链接、AList 直链或任意网页视频地址";

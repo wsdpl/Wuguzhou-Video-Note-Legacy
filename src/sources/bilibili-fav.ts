@@ -1,3 +1,4 @@
+import { requestUrl } from "obsidian";
 import { fs, https, isMobileRuntime } from "../node";
 import type { VideoNoteSettings } from "../settings";
 
@@ -27,11 +28,19 @@ const UA =
   "(KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36";
 
 export function loadBilibiliCookies(settings: VideoNoteSettings): string {
+  const raw = settings.biliCookie.trim().replace(/^cookie:\s*/i, "");
   if (isMobileRuntime()) {
-    throw new Error("B站收藏夹导入需要 cookies.txt 文件，仅在桌面端可用");
+    if (!raw) {
+      throw new Error("移动端请先在设置 → B站与视频源里粘贴 B站 Cookie（含 SESSDATA）");
+    }
+    if (!/SESSDATA=/.test(raw)) {
+      throw new Error("B站 Cookie 里没有 SESSDATA，请重新复制登录后的 Cookie");
+    }
+    return raw;
   }
   const file = settings.cookiesFile.trim();
   if (!file) {
+    if (raw && /SESSDATA=/.test(raw)) return raw;
     throw new Error("请先在设置 → B站与视频源里填写 cookies.txt 路径");
   }
   let text = "";
@@ -60,7 +69,32 @@ export function loadBilibiliCookies(settings: VideoNoteSettings): string {
   return pairs.join("; ");
 }
 
-function getJson<T>(url: string, cookie: string): Promise<T> {
+async function getJson<T>(url: string, cookie: string): Promise<T> {
+  if (isMobileRuntime()) {
+    const res = await requestUrl({
+      url,
+      headers: {
+        "User-Agent": UA,
+        Referer: "https://space.bilibili.com/",
+        Accept: "application/json, text/plain, */*",
+        Cookie: cookie,
+      },
+      throw: false,
+    });
+    let parsed: BiliResponse<T>;
+    try {
+      parsed = JSON.parse(res.text) as BiliResponse<T>;
+    } catch {
+      throw new Error(`B站接口返回了无法解析的内容（HTTP ${res.status}）`);
+    }
+    if (parsed.code !== 0) {
+      if (parsed.code === -101) {
+        throw new Error("B站登录已失效，请重新复制 Cookie");
+      }
+      throw new Error(parsed.message || `B站接口错误 ${parsed.code}`);
+    }
+    return parsed.data as T;
+  }
   return new Promise((resolve, reject) => {
     const req = https.get(
       url,

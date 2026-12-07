@@ -2,6 +2,7 @@ import { App, Notice, PluginSettingTab, Setting } from "obsidian";
 import type VideoNotePlugin from "../main";
 import { AI_PRESETS, type AsrProvider, type OcrProvider } from "../settings";
 import { resolveFfmpeg, resolveYtdlp } from "../media/ffmpeg";
+import { isMobileRuntime } from "../node";
 
 export class VideoNoteSettingTab extends PluginSettingTab {
   constructor(app: App, private plugin: VideoNotePlugin) {
@@ -10,6 +11,7 @@ export class VideoNoteSettingTab extends PluginSettingTab {
 
   display(): void {
     const { containerEl } = this;
+    const mobile = isMobileRuntime();
     containerEl.empty();
     containerEl.addClass("vnp-settings");
 
@@ -90,7 +92,8 @@ export class VideoNoteSettingTab extends PluginSettingTab {
         }),
       );
 
-    containerEl.createEl("h3", { text: "转录与字幕" });
+    if (!mobile) {
+      containerEl.createEl("h3", { text: "转录与字幕" });
     new Setting(containerEl)
       .setName("语音转写服务商")
       .setDesc("无字幕视频可抽取音轨转写。硅基流动 SenseVoice 目前有免费额度。")
@@ -250,6 +253,12 @@ export class VideoNoteSettingTab extends PluginSettingTab {
           new Notice(found ? `找到 ffmpeg：${found}` : "没有找到 ffmpeg，请安装或填写完整路径");
         }),
       );
+    } else {
+      containerEl.createEl("p", {
+        cls: "vnp-muted",
+        text: "语音转写、ffmpeg 与本地 Whisper 仅在桌面端使用；移动端可直接阅读已有逐字稿。",
+      });
+    }
 
     containerEl.createEl("h3", { text: "AI 问答与识图" });
     new Setting(containerEl)
@@ -534,8 +543,9 @@ export class VideoNoteSettingTab extends PluginSettingTab {
     }
 
     containerEl.createEl("h3", { text: "B站与视频源" });
-    new Setting(containerEl)
-      .setName("yt-dlp 路径")
+    if (!mobile) {
+      new Setting(containerEl)
+        .setName("yt-dlp 路径")
       .setDesc("缓存 B站视频为本地 MP4 后才能截帧、识屏。留空则自动在 PATH 中查找。")
       .addText((text) =>
         text
@@ -593,6 +603,20 @@ export class VideoNoteSettingTab extends PluginSettingTab {
           await this.plugin.saveSettings();
         });
       });
+    } else {
+      new Setting(containerEl)
+        .setName("B站 Cookie")
+        .setDesc("移动端从已登录的 B站 复制整段 Cookie（至少包含 SESSDATA），用于收藏夹、字幕和登录视频")
+        .addTextArea((area) => {
+          area.setPlaceholder("SESSDATA=...; bili_jct=...; DedeUserID=...");
+          area.setValue(this.plugin.settings.biliCookie);
+          area.inputEl.rows = 4;
+          area.onChange(async (value) => {
+            this.plugin.settings.biliCookie = value.trim();
+            await this.plugin.saveSettings();
+          });
+        });
+    }
 
     containerEl.createEl("h3", { text: "更新" });
     new Setting(containerEl)

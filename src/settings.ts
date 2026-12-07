@@ -57,6 +57,7 @@ export interface VideoNoteSettings {
   ytdlpPath: string;
   cookiesBrowser: string;
   cookiesFile: string;
+  biliCookie: string;
   externalFolders: string[];
   // ui
   accentColor: string;
@@ -107,6 +108,7 @@ export const DEFAULT_SETTINGS: VideoNoteSettings = {
   ytdlpPath: "",
   cookiesBrowser: "",
   cookiesFile: "",
+  biliCookie: "",
   externalFolders: [],
   accentColor: "#8b7cff",
   showLibraryByDefault: true,

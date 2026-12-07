@@ -16,6 +16,16 @@
   --vnp-radius: 12px;
   color: var(--vnp-text);
   font-family: var(--font-interface);
+  color-scheme: dark;
+  --background-primary: #0b0a16;
+  --background-secondary: #121026;
+  --text-normal: #ece9fb;
+  --text-muted: #9b95b8;
+  --interactive-normal: rgba(34, 29, 62, 0.75);
+  --interactive-hover: rgba(53, 45, 92, 0.85);
+  --interactive-accent: #6d5cff;
+  --input-background: rgba(10, 9, 22, 0.6);
+  --background-modifier-border: rgba(139, 124, 255, 0.18);
 }
 
 .vnp-view {
@@ -1539,11 +1549,32 @@
 .vnp-add-modal {
   width: 100%;
   max-width: 680px;
+  background: #121026;
+  color: #ece9fb;
+  color-scheme: dark;
+  --background-primary: #121026;
+  --background-secondary: #0b0a16;
+  --text-normal: #ece9fb;
+  --text-muted: #9b95b8;
+  --interactive-normal: rgba(34, 29, 62, 0.75);
+  --interactive-hover: rgba(53, 45, 92, 0.85);
+  --interactive-accent: #6d5cff;
+  --input-background: rgba(10, 9, 22, 0.6);
+  --background-modifier-border: rgba(139, 124, 255, 0.18);
 }
 
 .modal:has(> .modal-content.vnp-add-modal) {
   width: min(720px, 92vw);
   max-height: 88vh;
+  background: #121026;
+  color: #ece9fb;
+}
+
+.vnp-add-modal h2,
+.vnp-add-modal h3,
+.vnp-add-modal p,
+.vnp-add-modal label {
+  color: inherit;
 }
 
 .vnp-add-modal {
@@ -2211,3 +2242,142 @@
   line-height: 1.6;
 }
 
+
+/* ---------- mobile & light-theme hardening ---------- */
+
+.theme-light .vnp-root button.vnp-action,
+.theme-light .vnp-root button.vnp-icon-btn,
+.theme-light .vnp-root button.vnp-side-tab,
+.theme-light .vnp-root button.vnp-btn,
+.theme-light .vnp-root button.vnp-mini-btn,
+.theme-light .vnp-root button.vnp-chip {
+  background: rgba(34, 29, 62, 0.82);
+  color: #e6e1fb;
+  border-color: var(--vnp-border);
+  box-shadow: none;
+}
+
+.theme-light .vnp-root button.vnp-action:hover,
+.theme-light .vnp-root button.vnp-icon-btn:hover,
+.theme-light .vnp-root button.vnp-side-tab:hover,
+.theme-light .vnp-root button.vnp-btn:hover,
+.theme-light .vnp-root button.vnp-mini-btn:hover,
+.theme-light .vnp-root button.vnp-chip:hover {
+  background: rgba(53, 45, 92, 0.9);
+  color: #fff;
+}
+
+.theme-light .vnp-root button.vnp-action.is-on,
+.theme-light .vnp-root button.vnp-side-tab.is-active,
+.theme-light .vnp-root button.vnp-btn.is-primary,
+.theme-light .vnp-root button.vnp-mini-btn.is-primary {
+  background: linear-gradient(135deg, #6d5cff, #8b7cff);
+  color: #fff;
+  border-color: rgba(139, 124, 255, 0.7);
+}
+
+.theme-light .vnp-root input.vnp-search,
+.theme-light .vnp-root input.vnp-add-input,
+.theme-light .vnp-root input.vnp-group-input,
+.theme-light .vnp-root textarea,
+.theme-light .vnp-root select,
+.theme-light .vnp-add-modal input,
+.theme-light .vnp-add-modal textarea,
+.theme-light .vnp-add-modal select {
+  background: rgba(10, 9, 22, 0.72);
+  color: #ece9fb;
+  border-color: var(--vnp-border);
+}
+
+.theme-light .vnp-add-modal,
+.theme-light .modal:has(> .vnp-add-modal) {
+  background: #121026;
+  color: #ece9fb;
+}
+
+.theme-light .vnp-add-modal button:not(.mod-cta) {
+  background: rgba(34, 29, 62, 0.82);
+  color: #e6e1fb;
+  border-color: var(--vnp-border);
+  box-shadow: none;
+}
+
+.theme-light .vnp-add-modal button.mod-cta {
+  color: #fff;
+}
+
+body.is-mobile .vnp-main {
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+body.is-mobile .vnp-left {
+  flex: 0 0 auto;
+  min-height: 420px;
+}
+
+body.is-mobile .vnp-side {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  min-height: 46vh;
+  border-left: 0;
+  border-top: 1px solid var(--vnp-border);
+}
+
+body.is-mobile .vnp-stage {
+  max-height: 32vh;
+}
+
+body.is-mobile .vnp-topbar {
+  height: auto;
+  min-height: 54px;
+  gap: 6px;
+  padding: 8px 10px;
+  flex-wrap: wrap;
+}
+
+body.is-mobile .vnp-brand-tag,
+body.is-mobile .vnp-top-sub {
+  display: none;
+}
+
+body.is-mobile .vnp-actions {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+body.is-mobile .vnp-actions::-webkit-scrollbar {
+  display: none;
+}
+
+body.is-mobile .vnp-search {
+  width: 100%;
+  flex: 1 1 100%;
+}
+
+body.is-mobile .vnp-quick-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+body.is-mobile .vnp-add-modal {
+  max-height: 90vh;
+}
+
+body.is-mobile .vnp-add-preview {
+  max-height: 38vh;
+}
+
+body.is-mobile .vnp-actions {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: #0b0a16;
+  padding-top: 2px;
+}
+
+body.is-mobile .vnp-main {
+  scroll-padding-top: 58px;
+}

@@ -1,10 +1,10 @@
 {
   "id": "video-note-workbench",
   "name": "Wuguzhou Video Not",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "minAppVersion": "1.5.0",
   "description": "视频精读工作台：本地与 B站视频、逐字稿、A-B 循环、截图、AI 伴学，一站式写入 Obsidian 笔记。",
   "author": "wuguzhou",
-  "authorUrl": "https://github.com/wuguzhou",
+  "authorUrl": "https://github.com/wsdpl",
   "isDesktopOnly": false
 }
