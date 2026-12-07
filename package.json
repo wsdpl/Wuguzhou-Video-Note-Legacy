@@ -1,0 +1,31 @@
+{
+  "name": "wuguzhou-video-not",
+  "version": "1.1.0",
+  "description": "Wuguzhou Video Not：本地与 B站视频、逐字稿、A-B 循环、截图、AI 伴学的 Obsidian 视频精读工作台",
+  "main": "main.js",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/wsdpl/wuguzhou-video-note.git"
+  },
+  "scripts": {
+    "dev": "tsc -noEmit -skipLibCheck && esbuild src/main.ts --bundle --platform=node --format=cjs --target=es2018 --external:obsidian --outfile=main.js --sourcemap --watch",
+    "build": "tsc -noEmit -skipLibCheck && esbuild src/main.ts --bundle --platform=node --format=cjs --target=es2018 --external:obsidian --outfile=main.js --minify --log-level=info",
+    "test": "esbuild src/core/test-entry.ts --bundle --platform=node --format=cjs --target=es2018 --outfile=tests/bundle.cjs --log-level=warning && node tests/bundle.cjs"
+  },
+  "keywords": [
+    "obsidian",
+    "video",
+    "notes",
+    "transcript",
+    "ai"
+  ],
+  "author": "wuguzhou",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "builtin-modules": "^4.0.0",
+    "esbuild": "^0.24.2",
+    "obsidian": "^1.8.7",
+    "typescript": "^5.7.2"
+  }
+}

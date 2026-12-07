@@ -1,0 +1,12 @@
+node_modules/
+.npm-cache/
+dist/
+tests/bundle.cjs
+obsidian-test-vault/
+obsidian-userdata/
+obsidian-userdata-real/
+*.bak
+*.bak-*
+data.json
+.DS_Store
+*.log
